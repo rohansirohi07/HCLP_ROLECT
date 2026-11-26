@@ -13,7 +13,8 @@ if not os.path.exists(PKL):
     sys.exit("quality_model.pkl not found. Copy the file saved by your notebook into this folder, next to app.py.")
 
 # Your trained bundle from the notebook: stage1 (one model per property), stage2_clf, inputs, props, class_order
-B = pickle.load(open(PKL, "rb"))
+with open(PKL, "rb") as f:
+    B = pickle.load(f)
 models, clf = B["stage1"], B["stage2_clf"]
 INPUTS, PROPS, CLASSES = list(B["inputs"]), list(B["props"]), list(B["class_order"])
 BOUNDS = {"Temperature_C": (150, 220), "Pressure_bar": (2, 8), "Speed_rpm": (100, 400), "Time_min": (30, 120)}
@@ -102,4 +103,6 @@ def api_insights():
 
 
 if __name__ == "__main__":
-    app.run(debug=False, port=5000)
+    # Local run only. On Render, gunicorn starts the app (see Start Command).
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False)
