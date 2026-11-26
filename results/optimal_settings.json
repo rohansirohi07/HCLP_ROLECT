@@ -1,0 +1,15 @@
+{
+  "settings": {
+    "Temperature_C": 189.3,
+    "Pressure_bar": 3.6,
+    "Speed_rpm": 393.9,
+    "Time_min": 63.4
+  },
+  "prediction": {
+    "Viscosity_mPa_s": 895.2,
+    "Density_g_cm3": 0.9739,
+    "Purity_pct": 99.289,
+    "Quality_Score": 100.0,
+    "Quality_Class": "Good"
+  }
+}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Quality Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<header class="hero">
+  <h1 id="title">Product Quality Lab</h1>
+  <p>Set temperature, pressure, speed and time. See the viscosity, density, purity and quality class of the batch before you run it.</p>
+  <a class="cta" href="#lab">Start simulating</a>
+</header>
+
+<section id="lab">
+  <div class="panel controls">
+    <h2>Process settings</h2>
+    <div id="sliders"></div>
+    <button id="opt" class="cta wide">Find best settings</button>
+    <small id="optnote">Searches all four ranges for the highest predicted score.</small>
+  </div>
+  <div class="panel tankbox"><canvas id="tank" width="360" height="440"></canvas></div>
+  <div class="panel results">
+    <h2>Predicted batch</h2>
+    <div class="gauge">
+      <svg viewBox="0 0 180 180"><circle class="gt" cx="90" cy="90" r="74"/><circle id="garc" class="ga" cx="90" cy="90" r="74"/></svg>
+      <div class="gv"><b id="score">0</b><span>quality score</span></div>
+    </div>
+    <div id="pill" class="pill">Waiting</div>
+    <div id="props"></div>
+    <div id="report" class="report"><h4>Detailed report</h4><div id="rb"></div><button id="dl" class="cta mini">Download report</button></div>
+  </div>
+</section>
+
+<section id="algos">
+  <h2>Algorithms used, and why</h2>
+  <div class="algo">
+    <div class="panel rv"><h3>XGBoost regressor <em>stage 1</em></h3><p>One model per property (viscosity, density, purity) predicts it from temperature, pressure, speed and time. The settings interact (for example time and temperature), and gradient-boosted trees handle that well on a 4,000-row table. Random Forest was compared with it and XGBoost won for all three properties.</p></div>
+    <div class="panel rv"><h3>Log transform on viscosity</h3><p>Viscosity ranges from about 157 to 1302 and is skewed. The model learns log(viscosity), so a 10% miss counts the same at low and high values. Predictions are converted back with exp().</p></div>
+    <div class="panel rv"><h3>Desirability score <em>stage 2</em></h3><p>Each property is turned into a 0 to 1 score from its ideal range, then the three are combined with a geometric mean and scaled to 100. Above 88 is Good, above 60 is Acceptable. A rule gives a score you can explain, and in your tests it classified slightly better than the ML classifier.</p></div>
+    <div class="panel rv"><h3>Train/test split and cross-validation</h3><p>80% of batches train the models, 20% stay hidden for testing, and the split keeps the class mix equal. 5-fold cross-validation with RandomizedSearchCV tunes the settings, so the reported accuracy is honest and not memorised.</p></div>
+    <div class="panel rv"><h3>Differential evolution <em>optimizer</em></h3><p>Find best settings searches all four ranges for the highest predicted score. Tree models have no gradient to follow, and differential evolution needs none. It tries many candidates at once, so it is less likely to get stuck on a local peak.</p></div>
+  </div>
+</section>
+
+<section id="sensitivity" class="rv hidden">
+  <h2>How the score reacts around the best settings</h2>
+  <div id="sens"></div>
+</section>
+
+<div class="vizbar"><button id="vbtn" class="cta">Open visualizations ▾</button></div>
+<section id="insights" class="hidden">
+  <h2>What the model learned from 5,000 batches</h2>
+  <div class="grid">
+    <div class="panel rv" id="mt"><h3>Test accuracy</h3><div class="stats" id="stats"></div></div>
+    <div class="panel rv"><h3>Class share</h3><div class="donutwrap"><svg viewBox="0 0 160 160" id="donut"></svg><div id="legend"></div></div></div>
+    <div class="panel rv"><h3>Feature importance per property</h3><div id="imp"></div></div>
+    <div class="panel rv"><h3>Confusion matrix</h3><div id="cm"></div></div>
+    <div class="panel rv wide2"><h3>Correlations</h3><div id="heat"></div></div>
+    <div class="panel rv wide2" id="sc"><h3>Actual vs predicted score</h3><canvas id="scatter" width="560" height="320"></canvas></div>
+    <div class="panel rv"><h3>How the score is built (desirability)</h3><div id="des"></div></div>
+    <div class="panel rv"><h3>Prediction error on the test set</h3><div id="hist"></div></div>
+    <div class="panel rv"><h3>Which approach classifies best?</h3><div id="appr"></div></div>
+    <div class="panel rv"><h3>How well each target is predicted (R²)</h3><div id="r2b"></div></div>
+    <div class="panel rv full"><h3>Trained models loaded from quality_model.pkl</h3><div id="t1"></div></div>
+    <div class="panel rv"><h3>Quality class: rule-based vs ML classifier</h3><div id="t2"></div></div>
+    <div class="panel rv"><h3>Regression metrics on the test set</h3><div id="t3"></div></div>
+  </div>
+</section>
+<footer>The dataset is synthetic, so results show the method rather than a real plant.</footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

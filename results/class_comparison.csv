@@ -1,0 +1,4 @@
+Approach,Accuracy,Macro_F1
+Two-stage (rule-based),0.845,0.8497214862725487
+Two-stage (ML classifier),0.826,0.8322873061802016
+Direct (inputs -> class),0.803,0.8098435419977643
